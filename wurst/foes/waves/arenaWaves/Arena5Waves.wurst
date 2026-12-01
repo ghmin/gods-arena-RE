@@ -1,0 +1,315 @@
+package Arena5Waves
+import UnitIds
+import Wave
+
+public constant ARENA5_WAVE_1 = compiletime(wave_1())
+public constant ARENA5_WAVE_2 = compiletime(wave_2())
+public constant ARENA5_WAVE_3 = compiletime(wave_3())
+public constant ARENA5_WAVE_4 = compiletime(wave_4())
+public constant ARENA5_WAVE_5 = compiletime(wave_5())
+public constant ARENA5_WAVE_6 = compiletime(wave_6())
+public constant ARENA5_WAVE_7 = compiletime(wave_7())
+public constant ARENA5_BOSS_WAVE = compiletime(boss_wave())
+
+function wave_1() returns Wave
+  return new WaveBuilder()
+  ..expBounty(waveExpList.dequeue())
+  ..goldBounty(waveGoldList.dequeue())
+
+  ..creep(UnitIds.wendigo1)
+  ..hp(3200)
+  ..damage(45)
+  ..amount(15)
+
+  ..creep(UnitIds.wendigoshaman)
+  ..hp(3200)
+  ..damage(45)
+  ..amount(15)
+
+  ..creep(UnitIds.ancientwendigo)
+  ..hp(3200)
+  ..damage(45)
+  ..amount(15)
+
+  ..creep(UnitIds.elderwendigo)
+  ..hp(3200)
+  ..damage(45)
+  ..amount(15)
+
+  .build()
+
+function wave_2() returns Wave
+  return new WaveBuilder()
+  ..expBounty(waveExpList.dequeue())
+  ..goldBounty(waveGoldList.dequeue())
+
+  ..creep(UnitIds.whitewolf)
+  ..hp(9800)
+  ..damage(288)
+  ..amount(18)
+  ..scale(1.05)
+
+  ..creep(UnitIds.whitedirewolf)
+  ..hp(12000)
+  ..damage(88)
+  ..attackrate(0.25)
+  ..amount(8)
+  ..scale(1.15)
+
+  ..wait(15)
+
+  ..creep(UnitIds.giantwhitewolf)
+  ..hp(25000)
+  ..damage(666)
+  ..attackrate(0.45)
+  ..amount(2)
+  ..scale(1.55)
+
+  .build()
+
+function wave_3() returns Wave
+  return new WaveBuilder()
+  ..expBounty(waveExpList.dequeue())
+  ..goldBounty(waveGoldList.dequeue())
+
+  ..creep(UnitIds.tuskarrchieftain)
+  ..hp(15000)
+  ..damage(628)
+  ..attackrate(0.72)
+  ..scale(1.25)
+  ..amount(5)
+
+  ..wait(15)
+
+  ..creep(UnitIds.tuskarrfighter)
+  ..hp(15000)
+  ..damage(628)
+  ..attackrate(0.72)
+  ..scale(1.25)
+  ..amount(5)
+
+  ..wait(15)
+
+  ..creep(UnitIds.tuskarrhealer)
+  ..hp(15000)
+  ..damage(628)
+  ..attackrate(0.72)
+  ..scale(1.25)
+  ..amount(10)
+
+  ..creep(UnitIds.tuskarrsorceror)
+  ..hp(15000)
+  ..damage(628)
+  ..attackrate(0.72)
+  ..scale(1.25)
+  ..amount(10)
+
+  ..creep(UnitIds.tuskarrspearman)
+  ..hp(15000)
+  ..damage(628)
+  ..attackrate(0.72)
+  ..scale(1.25)
+  ..amount(10)
+
+  ..creep(UnitIds.tuskarrtrapper)
+  ..hp(15000)
+  ..damage(628)
+  ..attackrate(0.72)
+  ..scale(1.25)
+  ..amount(10)
+
+  ..creep(UnitIds.tuskarrwarrior)
+  ..hp(15000)
+  ..damage(628)
+  ..attackrate(0.72)
+  ..scale(1.25)
+  ..amount(10)
+
+  .build()
+
+function wave_4() returns Wave
+  return new WaveBuilder()
+
+  ..creep(UnitIds.polarfurbolg)
+  ..hp(75000)
+  ..damage(1500)
+  ..attackrate(0.25)
+  ..amount(4)
+  ..scale(2.45)
+  ..movespeed(350)
+
+  ..creep(UnitIds.polarfurbolgchampion)
+  ..hp(75000)
+  ..damage(1500)
+  ..attackrate(0.25)
+  ..amount(4)
+  ..scale(2.45)
+  ..movespeed(350)
+
+  ..creep(UnitIds.polarfurbolgeldershaman)
+  ..hp(75000)
+  ..damage(1500)
+  ..attackrate(0.25)
+  ..amount(4)
+  ..scale(2.45)
+  ..movespeed(350)
+
+  ..creep(UnitIds.polarfurbolgtracker)
+  ..hp(75000)
+  ..damage(1500)
+  ..attackrate(0.25)
+  ..amount(4)
+  ..scale(2.45)
+  ..movespeed(350)
+
+  ..creep(UnitIds.polarfurbolgursawarrior)
+  ..hp(75000)
+  ..damage(1500)
+  ..attackrate(0.25)
+  ..amount(4)
+  ..scale(2.45)
+  ..movespeed(350)
+
+  ..creep(UnitIds.polarfurbolgshaman)
+  ..hp(75000)
+  ..damage(1500)
+  ..attackrate(0.25)
+  ..amount(4)
+  ..scale(2.45)
+  ..movespeed(350)
+
+  .build()
+  
+function wave_5() returns Wave
+  return new WaveBuilder()
+
+  ..creep(UnitIds.polarbear)
+  ..hp(75000)
+  ..damage(1500)
+  ..attackrate(0.25)
+  ..amount(4)
+  ..scale(2.45)
+  ..movespeed(350)
+
+  ..creep(UnitIds.giantpolarbear)
+  ..hp(75000)
+  ..damage(1500)
+  ..attackrate(0.25)
+  ..amount(4)
+  ..scale(2.45)
+  ..movespeed(350)
+
+  .build()
+
+function wave_6() returns Wave
+  return new WaveBuilder()
+
+  ..creep(UnitIds.icetroll)
+  ..hp(75000)
+  ..damage(1500)
+  ..attackrate(0.25)
+  ..amount(4)
+  ..scale(2.45)
+  ..movespeed(350)
+
+  ..creep(UnitIds.icetrollberserker)
+  ..hp(75000)
+  ..damage(1500)
+  ..attackrate(0.25)
+  ..amount(4)
+  ..scale(2.45)
+  ..movespeed(350)
+
+  ..creep(UnitIds.icetrollhighpriest)
+  ..hp(75000)
+  ..damage(1500)
+  ..attackrate(0.25)
+  ..amount(4)
+  ..scale(2.45)
+  ..movespeed(350)
+
+  ..creep(UnitIds.icetrollshadowpriest)
+  ..hp(75000)
+  ..damage(1500)
+  ..attackrate(0.25)
+  ..amount(4)
+  ..scale(2.45)
+  ..movespeed(350)
+
+  ..creep(UnitIds.icetrolltrapper)
+  ..hp(75000)
+  ..damage(1500)
+  ..attackrate(0.25)
+  ..amount(4)
+  ..scale(2.45)
+  ..movespeed(350)
+
+  ..creep(UnitIds.icetrollwarlord)
+  ..hp(75000)
+  ..damage(1500)
+  ..attackrate(0.25)
+  ..amount(4)
+  ..scale(2.45)
+  ..movespeed(350)
+
+  .build()
+
+function wave_7() returns Wave
+  return new WaveBuilder()
+
+  ..creep(UnitIds.magnataurreaver)
+  ..hp(75000)
+  ..damage(1500)
+  ..attackrate(0.25)
+  ..amount(4)
+  ..scale(2.45)
+  ..movespeed(350)
+
+  ..creep(UnitIds.magnataurdestroyer)
+  ..hp(75000)
+  ..damage(1500)
+  ..attackrate(0.25)
+  ..amount(4)
+  ..scale(2.45)
+  ..movespeed(350)
+
+  ..creep(UnitIds.magnataurwarrior)
+  ..hp(75000)
+  ..damage(1500)
+  ..attackrate(0.25)
+  ..amount(4)
+  ..scale(2.45)
+  ..movespeed(350)
+
+  ..creep(UnitIds.mammoth)
+  ..hp(75000)
+  ..damage(1500)
+  ..attackrate(0.25)
+  ..amount(4)
+  ..scale(2.45)
+  ..movespeed(350)
+
+  ..creep(UnitIds.diremammoth)
+  ..hp(75000)
+  ..damage(1500)
+  ..attackrate(0.25)
+  ..amount(4)
+  ..scale(2.45)
+  ..movespeed(350)
+
+  ..creep(UnitIds.icetuskmammoth)
+  ..hp(75000)
+  ..damage(1500)
+  ..attackrate(0.25)
+  ..amount(4)
+  ..scale(2.45)
+  ..movespeed(350)
+
+  .build()
+
+function boss_wave() returns Wave
+  return new WaveBuilder()
+  ..expBounty(waveExpList.dequeue())
+  ..goldBounty(waveGoldList.dequeue())
+  ..boss()
+  .build()

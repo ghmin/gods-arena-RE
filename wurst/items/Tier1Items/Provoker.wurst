@@ -1,0 +1,53 @@
+package Provoker
+import RecipeItem
+import HeartAmulet
+import HelmOfProtection
+import TooltipFactory
+import ChannelAbilityPreset
+import CooldownGroups
+import ClosureEvents
+import ClosureForGroups
+import CreepAggro
+import Abilities
+
+constant PROVOCATE_ID = compiletime(ABIL_ID_GEN.next())
+constant PROVOCATE_AGGRO_PER_LVL = 50.
+constant PROVOCATE_AOE = 500.
+constant MANA_COST = 75
+constant COOLDOWN = 30
+
+constant ABIL_TOOLTIP = itemAbilityTooltip(AbilityType.ACTIVE,
+  "Provocate", 
+  "clears the aggro amount for allied heroes of enemies within " + PROVOCATE_AOE.round().color(COLOR_GOLD_STR) 
+    + " range. Increases aggro amount for the item holder by " 
+    + ("[Hero Level] * " + PROVOCATE_AGGRO_PER_LVL.toString(0)).color(COLOR_GOLD_STR) + ".",
+    COOLDOWN, MANA_COST)
+
+public constant PROVOKER_ITEM = compiletime(new RecipeItem()
+..setName("Provoker")
+..setInterfaceIcon(Icons.bTNGrimWard)
+..setActivelyUsed(true)
+..addBonus(Bonus.LIFE, 250)
+..addBonus(Bonus.ARMOR, 6)
+..setAbilities(commaList(PROVOCATE_ID))
+..setCooldownGroup(PROVOCATE_COOLDOWN_GROUP_ID.toRawCode())
+..generateTooltip(ABIL_TOOLTIP)
+)..register()
+
+public constant PROVOKER_RECIPE = new ItemRecipe()
+..gold(145)
+..setRequiredItems(HEART_AMULET_ITEM, HELM_OF_PROTECTION_ITEM)
+..setResultItem(PROVOKER_ITEM)
+
+init
+  EventListener.onCast(PROVOCATE_ID) (unit caster) ->
+    forUnitsInRange(caster.getPos(), PROVOCATE_AOE) (unit u) ->
+      if u.isEnemyOf(caster.getOwner()) and u.isAlive()
+        u.clearAggro()
+        caster.addAggro(u, PROVOCATE_AGGRO_PER_LVL * caster.getLevel())
+
+@compiletime function genItemAbils()
+  new ChannelAbilityPreset(PROVOCATE_ID, 1, true)
+  ..setArtCaster(Abilities.tauntCaster)
+  ..setManaCost(1, MANA_COST)
+  ..setCooldown(1, COOLDOWN.toReal())

@@ -1,0 +1,16 @@
+package StunAbilityPreset
+import AbilityObjEditing
+
+public class StunAbilityPreset extends AbilityDefinitionMountainKingThunderBolt
+  construct(int newAbilityId, int lvls)
+    super(newAbilityId)
+    setLevels(lvls)
+    this.setDummyAbility()
+    setArtEffect("")
+    setArtCaster("")
+    setArtTarget("")
+    setMissileArt("")
+    setAnimationNames("spell")
+    setMissileSpeed(99999)
+    presetDamage(lvl -> 0.)
+    

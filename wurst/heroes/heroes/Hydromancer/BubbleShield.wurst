@@ -1,0 +1,43 @@
+package BubbleShield
+import AbilityTooltipGenerator
+import GameConstants
+import ClosureEvents
+import BubbleShieldBuff
+import AbilityDefinitionExtension
+
+public constant BUBBLE_SHIELD_ID = compiletime(ABIL_ID_GEN.next())
+
+constant RealLevelClosure HP_HEAL = lvl -> 20. * lvl
+constant RealLevelClosure SHIELD_DURABILITY = lvl -> 150. * lvl
+constant RealLevelClosure DURATION = lvl -> 8. + (lvl/2).floor()
+
+init
+  EventListener.onTargetCast(BUBBLE_SHIELD_ID) (unit caster, unit target) ->
+    let lvl = caster.getAbilityLevel(BUBBLE_SHIELD_ID)
+    let healAmount = HP_HEAL.run(lvl) * BUFF_ANIM_PERIOD
+    let shieldDurability = SHIELD_DURABILITY.run(lvl)
+    let spellDuration = DURATION.run(lvl)
+    
+    new BubbleShieldBuff(caster, spellDuration, shieldDurability, healAmount).apply(target)
+
+@compiletime function genAbility()
+  let tooltip = new AbilityTooltipGenerator("Applies a bubble shield to the target, which heals it and blocks some amount of damage. "
+  + "The effect ends when the shield is destroyed or the duration exceeded. If applied on |cff636cd0water elemental|r then doubles its base damage.")
+  new ChannelAbilityPreset(BUBBLE_SHIELD_ID, NORMAL_SPELL_LEVELS, true, tooltip)
+  ..makeWAbility()
+  ..presetIcon(Icons.bTNNeutralManaShield)
+  ..presetDurationHero(DURATION)
+  ..presetDurationNormal(DURATION)
+  ..presetTargetsAllowed(lvl -> commaList(TargetsAllowed.friend, TargetsAllowed.self))
+  
+  ..tooltipStartListen()
+  ..presetTargetTypes(Targettype.UNIT)
+  ..setName("Bubble Shield")
+  ..addTooltipProperty("Heal per sec", HP_HEAL)
+  ..addTooltipProperty("Shield Durability", SHIELD_DURABILITY)
+  ..addTooltipProperty("Duration", DURATION)
+  ..presetCastRange(lvl -> 600)
+  ..presetManaCost(lvl -> 75 + 45 * (lvl-1))
+  ..presetCooldown(lvl -> 12. - lvl)
+  ..tooltipStopListen()
+  

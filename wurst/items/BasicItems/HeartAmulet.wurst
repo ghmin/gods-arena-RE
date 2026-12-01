@@ -1,0 +1,11 @@
+package HeartAmulet
+import MapIcons
+import RecipeItem
+
+public constant HEART_AMULET_ITEM = compiletime(new RecipeItem()
+..setName("Heart Amulet")
+..setInterfaceIcon(MapIcons.bTNHeartAmulet)
+..setGoldCost(175)
+..addBonus(Bonus.LIFE, 175)
+..generateTooltip("")
+)..register()

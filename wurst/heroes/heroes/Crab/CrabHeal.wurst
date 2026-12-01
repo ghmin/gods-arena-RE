@@ -1,0 +1,48 @@
+package CrabHeal
+import ClosureEvents
+import Assets
+import ClosureForGroups
+import AbilityTooltipGenerator
+import GameConstants
+import Crabling
+import Reference
+import CustomHeal
+import AbilityDefinitionExtension
+import SoundUtils
+
+public constant CRAB_HEAL_ID = compiletime(ABIL_ID_GEN.next())
+
+constant IntLevelClosure SPELL_REGEN = lvl -> 20 + 20 * lvl
+constant HEAL_SOUND = new SoundDefinition(Sounds.crushingWaveCaster1)
+
+init
+    EventListener.onCast(CRAB_HEAL_ID) caster ->
+        let lvl = caster.getAbilityLevel(CRAB_HEAL_ID)
+        let owner = caster.getOwner()
+        flashEffect(Abilities.purificationTarget, caster.getPos())
+        var count = new Reference<int>(0)
+        forUnitsOfPlayer(owner) (unit u) ->
+            if u.getTypeId() == CRABLING_ID and u.isAlive()
+                flashEffect(Abilities.waterElementalMissile, u.getPos())
+                u.kill()
+                count.val++
+
+        let heal = count.into() * SPELL_REGEN.run(lvl)
+        caster.healTarget(caster, heal.toReal())
+        HEAL_SOUND.playForPlayer(caster.getOwner())
+
+
+@compiletime
+function gen()
+    new ChannelAbilityPreset(CRAB_HEAL_ID, NORMAL_SPELL_LEVELS, true, 
+        new AbilityTooltipGenerator("Consumes all alive |cffce951acrablings|r to gain health."))
+    ..makeWAbility()
+    ..presetIcon(Icons.bTNCoralBed)
+
+    ..tooltipStartListen()
+    ..presetTargetTypes(Targettype.NONE)
+    ..setName("Crab Heal")
+    ..addTooltipProperty("HP per crabling", SPELL_REGEN)
+    ..presetManaCost(lvl -> 30 + lvl * 20)
+    ..presetCooldown(lvl -> 14. - lvl)
+    ..tooltipStopListen()

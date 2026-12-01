@@ -1,0 +1,78 @@
+package SacredGrounds
+import ClosureForGroups
+import AbilityTooltipGenerator
+import ClosureEvents
+import GameConstants
+import CustomHeal
+import TooltipFactory
+import DamageSystem
+import MapModels
+import ClosureTimers
+import SoundUtils
+import TheEmpyrean
+import AbilityDefinitionExtension
+
+public constant SACRED_GROUNDS_ID = compiletime(ABIL_ID_GEN.next())
+
+constant RealLevelClosure DAMAGE_PER_SEC = lvl -> 20. * lvl
+constant RealLevelClosure BONUS_STR_DAMAGE = lvl -> 0.4 * lvl
+constant RealLevelClosure HEAL_PER_SEC = lvl -> 10. * lvl
+constant RealLevelClosure BONUS_INT_HEALING = lvl -> 0.25 * lvl
+constant RealLevelClosure DURATION = lvl -> 6. // Corresponds to loop sound duration, so shouldn't be changed. 
+constant RealLevelClosure AOE = lvl -> 300.
+
+constant ON_APPLY_SOUND = new SoundDefinition(Sounds.resurrectTarget)
+
+init 
+  EventListener.onPointCast(SACRED_GROUNDS_ID) (unit caster, vec2 target) ->
+    let lvl = caster.getAbilityLevel(SACRED_GROUNDS_ID)
+    let damage = DAMAGE_PER_SEC.run(lvl) + caster.getStr(true) * BONUS_STR_DAMAGE.run(lvl)
+    let heal = HEAL_PER_SEC.run(lvl) + caster.getInt(true) * BONUS_INT_HEALING.run(lvl)
+    let duration = DURATION.run(lvl)
+    var aoe = AOE.run(lvl)
+    var effectScale = 1.
+
+    if caster.hasBuff(TheEmpyreanBuff.typeId)
+      let empBuff = caster.getBuff(TheEmpyreanBuff.typeId) castTo TheEmpyreanBuff
+      let empLvl = empBuff.lvl
+      
+      aoe *= SACRED_GROUNDS_AOE_MULTIPLIER.run(empLvl)
+      effectScale *= SACRED_GROUNDS_AOE_MULTIPLIER.run(empLvl)
+
+    let sacredGrounds = addEffect(MapModels.heavensGateChannel, target)..setScale(effectScale)
+    
+    ON_APPLY_SOUND.playOnPoint(target.toVec3())
+
+    doPeriodicallyCounted(1., (duration).toInt()) (CallbackCounted cb) ->
+      forUnitsInRange(target, aoe) (unit u) ->
+        if u.isAlive()
+          if u.isAllyOf(caster)
+            caster.healTarget(u, heal)
+          else if u.isEnemyOf(caster)
+            caster.dealMagicalDamage(u, damage)
+
+      if cb.isLast()
+        sacredGrounds.destr()
+
+@compiletime function genAbility()
+  let tooltip = new AbilityTooltipGenerator("Creates a magical seal in the target area, "
+    + "where each second enemies are being damaged and allies are being healed.")
+  new ChannelAbilityPreset(SACRED_GROUNDS_ID, NORMAL_SPELL_LEVELS, true, tooltip)
+  ..makeQAbility()
+  ..presetIcon(Icons.bTNInnerFire)
+  ..presetOption(Option.TARGETIMAGE, true)
+
+  ..tooltipStartListen()
+  ..addTooltipProperty("Damage Type", DamageTypeTooltips.magical)
+  ..presetTargetTypes(Targettype.POINT)
+  ..setName("Sacred Grounds")
+  ..addTooltipProperty("Damage per sec", DAMAGE_PER_SEC)
+  ..addTooltipProperty("Bonus Str Damage", lvl -> (BONUS_STR_DAMAGE.run(lvl) * 100).percRound())
+  ..addTooltipProperty("Healing per sec", HEAL_PER_SEC)
+  ..addTooltipProperty("Bonus Int Healing", lvl -> (BONUS_INT_HEALING.run(lvl) * 100).percRound())
+  ..addTooltipProperty("Duration", DURATION)
+  ..presetAreaofEffect(AOE)
+  ..presetCastRange(lvl -> 600)
+  ..presetManaCost(lvl -> 50 + 25 * lvl)
+  ..presetCooldown(lvl -> 24. - lvl)
+  ..tooltipStopListen()

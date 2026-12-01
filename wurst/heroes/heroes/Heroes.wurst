@@ -1,0 +1,18 @@
+package Heroes
+
+// Str heroes
+import public CrusaderHero
+import public DemonLordHero
+import public CrabHero
+import public SoullessHero
+
+// Agi heroes
+import public AssassinHero
+import public ArcherinoHero
+import public BlademasterHero
+
+// Int heroes
+import public StormbearerHero
+import public HydromancerHero
+import public TrollShamanHero
+import public ElementorHero

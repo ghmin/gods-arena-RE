@@ -1,0 +1,71 @@
+package CoupDeGrace
+import AbilityTooltipGenerator
+import GameConstants
+import PassiveAbilityPreset
+import DamageSystem
+import MapIcons
+import MapModels
+import ClosureEvents
+import TooltipFactory
+import AbilityDefinitionExtension
+
+public constant COUP_DE_GRACE_ID = compiletime(ABIL_ID_GEN.next())
+
+constant RealLevelClosure ATTACK_CRIT_CHANCE = lvl -> 0.05 + 0.05 * (lvl-1)
+constant RealLevelClosure ATTACK_CRIT_POWER = lvl -> 1. + 0.5 * (lvl-1)
+constant RealLevelClosure BACKSTAB_MULT = lvl -> 2.
+
+constant CONE_ANGLE = 90.
+
+init
+  DamageEvent.addUnreducedListener(DamageEvents.START castTo int) -> 
+    let sunit = DamageEvent.getSource()
+
+    if sunit.hasAbility(COUP_DE_GRACE_ID) and DamageEvent.getType() == DamageType.ATTACK 
+      let tunit = DamageEvent.getTarget()
+
+      let sunitToTunitVector = sunit.getPos().normalizedPointerTo(tunit.getPos()) 
+      let tunitFacingVector = tunit.getFacingAngle().direction()
+      
+      if sunitToTunitVector.dot(tunitFacingVector) >= (CONE_ANGLE / 2).cos()
+        let lvl = sunit.getAbilityLevel(COUP_DE_GRACE_ID)
+        let chance = ATTACK_CRIT_CHANCE.run(lvl)
+
+        flashEffect(MapModels.coupDeGrace, tunit.getPos(), 1, sunit.getFacingAngle())
+        sunit.addOnetimeStat(CustomUnitStats.ATTACK_CRIT_CHANCE, chance)
+      
+  EventListener.add(EVENT_PLAYER_HERO_SKILL) ->
+    let u = EventData.getTriggerUnit()
+
+    if EventData.getLearnedSkill() == COUP_DE_GRACE_ID
+      let lvl = u.getAbilityLevel(COUP_DE_GRACE_ID)
+      
+      if lvl != 1
+        let attackCritPowerOld = ATTACK_CRIT_POWER.run(lvl-1)
+        let attackCritChanceOld = ATTACK_CRIT_CHANCE.run(lvl-1)
+
+        u
+        ..addStat(CustomUnitStats.ATTACK_CRIT_POWER, -attackCritPowerOld)
+        ..addStat(CustomUnitStats.ATTACK_CRIT_CHANCE, -attackCritChanceOld)
+      
+      let attackCritPower = ATTACK_CRIT_POWER.run(lvl)
+      let attackCritChance = ATTACK_CRIT_CHANCE.run(lvl)
+
+      u
+      ..addStat(CustomUnitStats.ATTACK_CRIT_POWER, attackCritPower)
+      ..addStat(CustomUnitStats.ATTACK_CRIT_CHANCE, attackCritChance)
+
+@compiletime function genAbility()
+  let tooltip = new AbilityTooltipGenerator(Targettype.PASSIVE, "After long years Assassin honed her ability to find enemy weak points and deal deadly strikes."
+    + " Increases {0} and {1}. {0} bonus, given by this ability, is doubled, if target is attacked from behind."
+    .format("Attack Crit Chance".color(PHYSICAL_COLOR), "Attack Crit Power".color(PHYSICAL_COLOR)))
+  new PassiveAbilityPreset(COUP_DE_GRACE_ID, ULTIMATE_SPELL_LEVELS, tooltip)
+  ..makeRAbility()
+  ..presetIcon(MapIcons.pASBTNBackstab)
+
+  ..tooltipStartListen()
+  ..setName("Coup De Grace")
+  ..addTooltipProperty("Attack Crit Chance", lvl -> (ATTACK_CRIT_CHANCE.run(lvl) * 100).percRound())
+  ..addTooltipProperty("Attack Crit Power", lvl -> (ATTACK_CRIT_POWER.run(lvl) * 100).percRound())
+  ..addTooltipProperty("Backstab Chance Multiplayer", BACKSTAB_MULT)
+  ..tooltipStopListen()

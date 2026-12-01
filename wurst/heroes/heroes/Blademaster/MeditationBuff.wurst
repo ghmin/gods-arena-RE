@@ -1,0 +1,22 @@
+package MeditationBuff
+import public PresetBuffs
+import Assets
+import TooltipFactory
+import CustomHeal
+
+constant buffTuple = compiletime(createDummyBuffObject("Meditation".color(POSITIVE_COLOR), "Restoring HP and MP.",  Icons.bTNSleep))
+
+public class MeditationBuff extends NormalBuff
+  private real hpPercReg
+  private real mpPercReg 
+
+  construct(real dur, real hpPercReg, real mpPercReg)
+    super(dur, buffTuple)
+    this.hpPercReg = hpPercReg
+    this.mpPercReg = mpPercReg
+    
+  override function update()
+    super.update()
+    target.healTarget(target, target.getMaxHP() * hpPercReg, false)
+    target.addMana(target.getMaxMana() * mpPercReg)
+    

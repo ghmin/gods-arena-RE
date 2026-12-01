@@ -1,0 +1,67 @@
+package FireStorm
+import Assets
+import AbilityTooltipGenerator
+import ClosureEvents
+import ClosureForGroups
+import ClosureTimers
+import DemonLordIds
+import GameConstants
+import Reference
+import DamageSystem
+import BonusHandler
+import AbilityDefinitionExtension
+
+constant RealLevelClosure DAMAGE = lvl -> 90. + 95 * (lvl-1)
+constant IntLevelClosure BONUS_STR_PER_FOE_STRUCK = lvl -> 2 * lvl
+constant RealLevelClosure BONUS_DURATION = lvl -> 5. + lvl
+constant RealLevelClosure COOLDOWN = lvl -> 14.
+
+constant RADIUS = 250.
+
+init
+  EventListener.add(EVENT_PLAYER_UNIT_SPELL_EFFECT) ->
+    if EventData.getSpellAbilityId() == FIRE_STORM_ID
+      let caster = EventData.getTriggerUnit()
+      for i = 0 to 9
+        flashEffect(
+          Abilities.rainOfFireTarget,
+          caster.getPos().polarOffset(360 .fromDeg() / 10 * i.toReal(), RADIUS / 2))
+      doAfter(0.9) ->
+        let lvl = caster.getAbilityLevel(FIRE_STORM_ID)
+        let str_per_struck = BONUS_STR_PER_FOE_STRUCK.run(lvl)
+        let bonus_str = new Reference(0)
+        forUnitsInRange(caster.getPos(), RADIUS) u ->
+          if u.isEnemyOf(caster.getOwner()) and not u.isInvulnerable()
+            caster.dealMagicalDamage(u, DAMAGE.run(lvl))
+            flashEffect(Abilities.flameStrikeDamageTarget, u.getPos())
+            bonus_str.val += str_per_struck
+        let bonus_str_ = bonus_str.into()
+        if caster.isAlive()
+          caster.addBonus(Bonus.STRENGTH, bonus_str_.toReal())
+          doAfter(BONUS_DURATION.run(lvl)) ->
+            caster.addBonus(Bonus.STRENGTH, -bonus_str_.toReal())
+
+@compiletime function genAbility()
+  let tooltip = new AbilityTooltipGenerator(
+    Targettype.NONE,
+    "Calls down a wave of fire that damages nearby units. "
+    + "The Demon Lord temporarily gains strength based on the number of struck foes.")
+  new ChannelAbilityPreset(FIRE_STORM_ID, NORMAL_SPELL_LEVELS, true, tooltip)
+  ..makeQAbility()
+  ..presetIcon(Icons.bTNFire)
+
+  ..tooltipStartListen()
+  ..addTooltipProperty("Damage Type", DamageTypeTooltips.magical)
+  ..setLevels(NORMAL_SPELL_LEVELS)
+  ..setName("Fire Storm")
+  ..addTooltipProperty("Damage", DAMAGE)
+  ..addTooltipProperty("Bonus strength per foe struck", BONUS_STR_PER_FOE_STRUCK)
+  ..addTooltipProperty("Bonus strength duration", BONUS_DURATION)
+  ..presetAreaofEffect(lvl -> RADIUS)
+  ..presetManaCost(lvl -> 90 + 25 * (lvl-1))
+  ..presetCooldown(COOLDOWN)
+  ..tooltipStopListen()
+
+  ..presetDurationNormal(lvl -> 1)
+  ..presetDurationHero(lvl -> 1)
+

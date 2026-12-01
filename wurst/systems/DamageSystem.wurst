@@ -1,0 +1,177 @@
+package DamageSystem
+import StandardTextTags
+import public DamageEvent
+import public CustomStatSystem
+import PlayerData
+import GameConstants
+import CustomHeal
+import ObjEditingNatives
+import TooltipFactory
+import LinkedList
+
+public class DamageTypeTooltips
+  static constant StringLevelClosure physical = lvl -> "Physical".color(PHYSICAL_COLOR_STRING)
+  static constant StringLevelClosure magical = lvl -> "Magical".color(MAGICAL_COLOR_STRING)
+  static constant StringLevelClosure pure = lvl -> "Pure".color(PURE_COLOR_STRING)
+
+public enum DamageEvents
+  START // First listener, where can be set stats for next listeners
+  EVASION // Evasion related
+  RELATIVE // Damage affected by multiplication and division
+  ABSOLUTE // Damage affected by addition and subtraction
+  CRIT // Damage affected by crits
+  SHIELD // Damage reduced by shield
+  FINAL // Final damage
+
+constant SPLASH_ELEMENT = new DamageElement("Splash", PHYSICAL_COLOR)
+
+// Damage ignores magic immunity, but reduced by armor
+public function unit.dealPhysicalDamage(unit target, real amount)
+  if target.isAlive()
+    DamageEvent.setNextDamageFromCode()
+    this.damageTarget(target, amount, false, false, ATTACK_TYPE_CHAOS, DAMAGE_TYPE_NORMAL, WEAPON_TYPE_WHOKNOWS)
+
+// Damage ignores magic immunity, but reduced by armor
+public function unit.dealSplashPhysicalDamage(unit target, real amount)
+  if target.isAlive()
+    DamageEvent.setNextDamageFromCode()
+    DamageEvent.setNextDamageElement(SPLASH_ELEMENT)
+    this.damageTarget(target, amount, false, false, ATTACK_TYPE_CHAOS, DAMAGE_TYPE_NORMAL, WEAPON_TYPE_WHOKNOWS)
+
+// Damage ignores armor, but reduced by magic resistance
+public function unit.dealMagicalDamage(unit target, real amount)
+  if target.isAlive()
+    DamageEvent.setNextDamageFromCode()
+    this.damageTarget(target, amount, false, false, ATTACK_TYPE_CHAOS, DAMAGE_TYPE_MAGIC, WEAPON_TYPE_WHOKNOWS)
+
+// Damage ignores magic immunity, magic resistance and armor reduction
+public function unit.dealPureDamage(unit target, real amount)
+  if target.isAlive()
+    DamageEvent.setNextDamageFromCode()
+    this.damageTarget(target, amount)
+
+public function isPhysicalDamage() returns bool
+  return DamageEvent.getAttackType() == ATTACK_TYPE_CHAOS and DamageEvent.getDamageType() == DAMAGE_TYPE_NORMAL
+    and DamageEvent.getType() == DamageType.CODE or DamageEvent.getType() == DamageType.ATTACK
+
+// Condition "DamageEvent.getType() == DamageType.SPELL" is here until all spells will be customly made.
+public function isMagicalDamage() returns bool
+  return DamageEvent.getAttackType() == ATTACK_TYPE_CHAOS and DamageEvent.getDamageType() == DAMAGE_TYPE_MAGIC
+    and DamageEvent.getType() == DamageType.CODE or DamageEvent.getType() == DamageType.SPELL
+
+public function isPureDamage() returns bool
+  return DamageEvent.getAttackType() == ATTACK_TYPE_CHAOS and DamageEvent.getDamageType() == DAMAGE_TYPE_UNIVERSAL
+    and DamageEvent.getType() == DamageType.CODE
+
+public abstract class OnEvade
+  static constant listenerList = new LinkedList<OnEvade>
+
+  abstract function fire(unit u, real damageEvaded)
+
+  static function add(OnEvade listener)
+    listenerList.add(listener)
+
+  static function execute(unit u, real damageEvaded)
+    for listener in listenerList
+      listener.fire(u, damageEvaded)
+
+init
+  DamageEvent.addUnreducedListener(DamageEvents.EVASION castTo int) ->
+    let damageType = DamageEvent.getType()
+    let tunit = DamageEvent.getTarget()
+
+    if damageType == DamageType.ATTACK and tunit.hasStat(CustomUnitStats.EVASION)
+      let tUnitEvasion = tunit.getStat(CustomUnitStats.EVASION)
+
+      if tUnitEvasion > GetRandomReal(0, 1)
+        DamageEvent.abortCurrent()
+        createMissTextTag(tunit)
+        OnEvade.execute(tunit, DamageEvent.getAmount())
+
+
+  DamageEvent.addUnreducedListener(DamageEvents.RELATIVE castTo int) ->
+    let sunit = DamageEvent.getSource()
+    var damage = 0.
+
+    if isPhysicalDamage() and sunit.hasStat(CustomUnitStats.ATTACK_POWER) and DamageEvent.getElement() != SPLASH_ELEMENT
+      damage = DamageEvent.getAmount() * sunit.getStat(CustomUnitStats.ATTACK_POWER)
+
+    else if isMagicalDamage() and sunit.hasStat(CustomUnitStats.SPELL_POWER)
+      damage = DamageEvent.getAmount() * sunit.getStat(CustomUnitStats.SPELL_POWER)
+      
+    DamageEvent.addAmount(damage)
+
+
+  DamageEvent.addUnreducedListener(DamageEvents.ABSOLUTE castTo int) ->
+    let damageType = DamageEvent.getType()
+    let sunit = DamageEvent.getSource()
+    var damage = 0.
+
+    // Bonus attack damage applies only for default attacks.
+    if damageType == DamageType.ATTACK and sunit.hasStat(CustomUnitStats.BONUS_ATTACK_DAMAGE) and DamageEvent.getElement() != SPLASH_ELEMENT
+      damage = sunit.getStat(CustomUnitStats.BONUS_ATTACK_DAMAGE)
+
+    else if isMagicalDamage() and sunit.hasStat(CustomUnitStats.BONUS_SPELL_DAMAGE)
+      damage = sunit.getStat(CustomUnitStats.BONUS_SPELL_DAMAGE)
+      
+    DamageEvent.addAmount(damage)
+
+
+  DamageEvent.addUnreducedListener(DamageEvents.CRIT castTo int) ->
+    let sunit = DamageEvent.getSource()
+    var damage = 0.
+
+    if isPhysicalDamage() and sunit.hasStat(CustomUnitStats.ATTACK_CRIT_CHANCE) and sunit.hasStat(CustomUnitStats.ATTACK_CRIT_POWER)
+      and DamageEvent.getElement() != SPLASH_ELEMENT
+      
+      let attackCritChance = sunit.getStat(CustomUnitStats.ATTACK_CRIT_CHANCE)
+      
+      if attackCritChance > GetRandomReal(0, 1)
+        damage = DamageEvent.getAmount() * sunit.getStat(CustomUnitStats.ATTACK_CRIT_POWER)
+
+    else if isMagicalDamage() and sunit.hasStat(CustomUnitStats.SPELL_CRIT_CHANCE) and sunit.hasStat(CustomUnitStats.SPELL_CRIT_POWER)
+      let spellCritChance = sunit.getStat(CustomUnitStats.SPELL_CRIT_CHANCE)
+      
+      if spellCritChance > GetRandomReal(0, 1)
+        damage = DamageEvent.getAmount() * sunit.getStat(CustomUnitStats.SPELL_CRIT_POWER)
+    
+    DamageEvent.addAmount(damage)
+
+
+  DamageEvent.addUnreducedListener(DamageEvents.FINAL castTo int) ->
+    let tunit = DamageEvent.getTarget()
+    var damage = 0.
+
+    // Applying magic resistance after all calculations.
+    // Physical damage is reduced by default war3 mechanism.
+    if isMagicalDamage() and tunit.hasStat(CustomUnitStats.MAGIC_RESISTANCE)
+      damage = DamageEvent.getAmount() * tunit.getStat(CustomUnitStats.MAGIC_RESISTANCE)
+      
+    DamageEvent.subAmount(damage)
+
+
+  // Lifesteal is calculated after all damage calculations
+  DamageEvent.addListener() ->
+    let damageType = DamageEvent.getType()
+    let sunit = DamageEvent.getSource()
+
+    if damageType == DamageType.ATTACK and sunit.hasStat(CustomUnitStats.LIFESTEAL)
+      let lifestealAmount = sunit.getStat(CustomUnitStats.LIFESTEAL)
+      
+      if lifestealAmount != 0
+        let healValue = DamageEvent.getAmount() * lifestealAmount
+        if healValue > 1
+          sunit.healTarget(sunit, healValue, false)
+
+    else if isMagicalDamage() and sunit.hasStat(CustomUnitStats.SPELL_LIFESTEAL)
+      var attacker = sunit
+      
+      if sunit.hasAbility(LOCUST_ID) and sunit.getOwner().isHuman()
+        attacker = pData.get(sunit.getOwner()).getHero().hero.actor
+
+      let lifestealAmount = attacker.getStat(CustomUnitStats.SPELL_LIFESTEAL)
+      
+      if lifestealAmount != 0
+        let healValue = DamageEvent.getAmount() * lifestealAmount
+        if healValue > 1
+          attacker.healTarget(attacker, healValue, false)

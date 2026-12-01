@@ -1,0 +1,15 @@
+package DivineShieldBuff
+import public PresetBuffs
+import Assets
+import TooltipFactory
+
+constant buffTuple = compiletime(createDummyBuffObject("Divine Shield".color(POSITIVE_COLOR), "Incoming damage is reduced",  Icons.bTNDivineIntervention, Abilities.divineShieldTarget))
+
+public class DivineShieldBuff extends NormalBuff
+  int buffLvl
+  int empLvl
+
+  construct(real dur, int buffLvl, int empLvl)
+    super(dur, buffTuple)
+    this.buffLvl = buffLvl
+    this.empLvl = empLvl

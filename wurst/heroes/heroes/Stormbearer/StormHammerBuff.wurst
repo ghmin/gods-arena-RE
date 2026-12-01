@@ -1,0 +1,16 @@
+package StormHammerBuff
+import PresetBuffs
+import Assets
+import SoundUtils
+import TooltipFactory
+
+constant buffTuple = compiletime(createDummyBuffObject("Storm Hammer".color(POSITIVE_COLOR), "Attacks call chain lightining.",  Icons.bTNStormHammer))
+
+public class StormHammerBuff extends NormalBuff
+  constant ON_APPLY_SOUND = new SoundDefinition(Sounds.lightningShieldTarget1)
+
+  construct(real dur)
+    super(dur, buffTuple)
+    
+  override function onApply()
+    ON_APPLY_SOUND.playForPlayer(target.getOwner())

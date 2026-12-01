@@ -1,0 +1,88 @@
+package Items
+
+// Item packages are sorted alphabetically in inner groups
+// Consumables
+import public SmallHealingPotion
+import public MediumHealingPotion
+import public BigHealingPotion
+import public SmallManaPotion
+import public MediumManaPotion
+import public BigManaPotion
+import public DivinePotion
+import public StarPotion
+import public Tomes
+
+// Basic items
+import public ClawsOfAttack
+import public Emerald
+import public GlovesOfHaste
+import public HeartAmulet
+import public HelmOfProtection
+import public IronAxe
+import public IronShield
+import public IronSword
+import public MaskOfDeath
+import public PendantOfEnergy
+import public PendantOfMana
+import public PowerGloves
+import public RingOfManaRegeneraion
+import public RingOfProtection
+import public RingOfRecovery
+import public RingOfRegeneration
+import public Ruby
+import public RunedBracers
+import public Sapphire
+import public Spear
+import public SpiritMask
+import public TalismanOfEvasion
+import public VitalityStone
+import public WoodenStaff
+
+// Tier 1 items
+import public ApprenticeStaff
+import public BeltOfStrength
+import public Bloodsucker
+import public ElementalStone
+import public Fury
+import public NinjaCloak
+import public Provoker
+import public RingOfSpellLifesteal
+import public RobeOfTheMage
+import public RubyAxe
+import public ShamanClaws
+import public SimpleArmor
+import public SpikedArmor
+import public SteelSword
+import public Swapper
+
+// Tier 2 items
+import public AdeptStaff
+import public AdvancedArmor
+import public ArcaniteSword
+import public Blockade
+import public BookOfWisdom // TODO
+import public CloakOfShadows
+import public Corruptor
+import public HeavyAxe
+import public Leecher
+import public LightningShield
+import public MageKiller
+import public MagesSword
+import public MantleOfProtection
+import public NatureArmor
+import public PaladinsHammer
+import public PlatedGauntlets
+import public ShamanStaff
+import public SpellNullifier
+import public SphereOfTheElements
+import public StatBooster
+import public Thornmail
+import public FoliantOfWizardry
+
+// Tier 3 items
+import public ArchmageRobe
+import public DraculasAxe
+import public GoldenArmor
+import public OrbOfTime
+import public Striker
+import public WizardStaff

@@ -1,0 +1,17 @@
+package MaskOfDeath
+import Icons
+import RecipeItem
+import TooltipFactory
+import CustomStatSystem
+
+constant LIFESTEAL_VALUE = 10.
+
+constant ABIL_TOOLTIP = ""
+
+public constant MASK_OF_DEATH_ITEM = compiletime(new RecipeItem()
+..setName("Mask of Death")
+..setInterfaceIcon(Icons.bTNMaskOfDeath)
+..setGoldCost(160)
+..addCustomStat(CustomUnitStats.LIFESTEAL, LIFESTEAL_VALUE)
+..generateTooltip(ABIL_TOOLTIP)
+)..register()

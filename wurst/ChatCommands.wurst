@@ -1,0 +1,51 @@
+package ChatCommands
+import Hero
+import GeneralFunctions
+import CustomStatSystem
+import ClosureEvents
+import PlayerData
+import GameConstants
+
+public function initChatCommands()
+  EventListener.add(EVENT_PLAYER_CHAT_FILTER) () ->
+    let message = EventData.getChatMessage()
+    let p = EventData.getTriggerPlayer()
+
+    // Host commands
+    if p == players[0]
+      if message.startsWith("-kick ")
+        let playerNumber = message.charAt(6).toInt()
+        let kickedPlayer = players[playerNumber - 1]
+
+        if kickedPlayer.isIngame() and kickedPlayer != ENEMY_PLAYER
+          kickedPlayer.defeat("You was kicked.")
+
+    // General commands
+    if message.startsWith("-z ")
+      var zoomValue = message.ltrim("-z ").toReal()
+
+      if zoomValue < 1500
+        zoomValue = 1500
+      else if zoomValue > 2500
+        zoomValue = 2500
+
+      p.setCameraField(CAMERA_FIELD_TARGET_DISTANCE, zoomValue, 1)
+      
+    else if message == "-stats"
+      pData.get(p).getHero().ifPresent() (h) ->
+        p
+        ..print("Bonus Attack Damage: " + h.actor.getStat(CustomUnitStats.BONUS_ATTACK_DAMAGE).toString(), 10)
+        ..print("Attack Power: " + h.actor.getStat(CustomUnitStats.ATTACK_POWER).toString(), 10)
+        ..print("Attack Crit Power: " + h.actor.getStat(CustomUnitStats.ATTACK_CRIT_POWER).toString(), 10)
+        ..print("Attack Crit Chance: " + h.actor.getStat(CustomUnitStats.ATTACK_CRIT_CHANCE).toString(), 10)
+        ..print("Lifesteal: " + h.actor.getStat(CustomUnitStats.LIFESTEAL).toString(), 10)
+        ..print("Bonus Spell Damage: " + h.actor.getStat(CustomUnitStats.BONUS_SPELL_DAMAGE).toString(), 10)
+        ..print("Spell Power: " + h.actor.getStat(CustomUnitStats.SPELL_POWER).toString(), 10)
+        ..print("Spell Crit Power: " + h.actor.getStat(CustomUnitStats.SPELL_CRIT_POWER).toString(), 10)
+        ..print("Spell Crit Chance: " + h.actor.getStat(CustomUnitStats.SPELL_CRIT_CHANCE).toString(), 10)
+        ..print("Spell Lifesteal: " + h.actor.getStat(CustomUnitStats.SPELL_LIFESTEAL).toString(), 10)
+        ..print("Evasion: " + h.actor.getStat(CustomUnitStats.EVASION).toString(), 10)
+      
+    else if message == "-clear" or message == "-c"
+      if localPlayer == p
+        ClearTextMessages()

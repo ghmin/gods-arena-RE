@@ -1,0 +1,11 @@
+package IronAxe
+import Icons
+import RecipeItem
+
+public constant IRON_AXE_ITEM = compiletime(new RecipeItem()
+..setName("Iron Axe")
+..setInterfaceIcon(Icons.bTNOrcMeleeUpOne)
+..setGoldCost(210)
+..addBonus(Bonus.DAMAGE, 21)
+..generateTooltip("")
+)..register()

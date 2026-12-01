@@ -1,0 +1,44 @@
+package MapIcons
+import Icons
+
+public class MapIcons extends Icons
+  // Active Buttons
+  static constant bTNSmallManaPotion = "ReplaceableTextures/CommandButtons/BTNSmallManaPotion.blp"
+  static constant bTNMediumManaPotion = "ReplaceableTextures/CommandButtons/BTNMediumManaPotion.blp"
+  static constant bTNBigManaPotion = "ReplaceableTextures/CommandButtons/BTNBigManaPotion.blp"
+  static constant bTNSmallHealingPotion = "ReplaceableTextures/CommandButtons/BTNSmallHealingPotion.blp"
+  static constant bTNMediumHealingPotion = "ReplaceableTextures/CommandButtons/BTNMediumHealingPotion.blp"
+  static constant bTNBigHealingPotion = "ReplaceableTextures/CommandButtons/BTNBigHealingPotion.blp"
+  static constant bTNDarkShaft = "ReplaceableTextures/CommandButtons/BTNDarkShaft.blp"
+  static constant bTNPlateGauntlet = "ReplaceableTextures/CommandButtons/BTNPlateGauntlet.blp"
+  static constant bTNDraculasAxe = "ReplaceableTextures/CommandButtons/BTNAxeOfAshes.blp" // Hellx-Magnus
+  static constant bTNMoonAmulet = "ReplaceableTextures/CommandButtons/BTNMoonAmulet.blp"
+  static constant bTNJewelryNecklace = "ReplaceableTextures/CommandButtons/BTNJewelry_Necklace.blp"
+  static constant bTNEmerald = "ReplaceableTextures/CommandButtons/BTNEmerald.blp"
+  static constant bTNRuby = "ReplaceableTextures/CommandButtons/BTNRuby.blp"
+  static constant bTNSapphire = "ReplaceableTextures/CommandButtons/BTNSapphire.blp"
+  static constant bTNHeartAmulet = "ReplaceableTextures/CommandButtons/BTNHeartAmulet.blp"
+  static constant bTNDeathKnightRing = "ReplaceableTextures/CommandButtons/BTNDeathKnightRing.blp"
+  static constant bTNCloakOfShadows = "ReplaceableTextures/CommandButtons/BTNCloak of shadows.blp"
+  static constant bTNSuperiorMageRobe = "ReplaceableTextures/CommandButtons/BTNSuperiorMageRobe.blp"
+  static constant btNElementalSpin = "ReplaceableTextures/CommandButtons/BTNElementalSpin.blp"
+  static constant bTNFrostMourne = "ReplaceableTextures/CommandButtons/BTNFrostMourne.blp"
+  static constant btnFoliant = "ReplaceableTextures/CommandButtons/BTNWeaver.blp"
+  static constant btnMage1 = "ReplaceableTextures/CommandButtons/BTNMage01.blp"
+  static constant btnMage2 = "ReplaceableTextures/CommandButtons/BTNMage02.blp"
+  static constant btnMage3 = "ReplaceableTextures/CommandButtons/BTNMage03.blp"
+  static constant bTNMedalionOfCourageWithBorder = "ReplaceableTextures/CommandButtons/BTNMedalionOfCourageWithBorder.blp" // Blizzard
+  static constant bTNsacrificialdagger = "ReplaceableTextures/CommandButtons/BTNsacrificialdagger.blp" // Blizzard
+  static constant bTNShpereOfVoid = "ReplaceableTextures/CommandButtons/BTNShpereOfVoid.blp" // PeeKay
+  static constant bTNWalkersOfDarkness = "ReplaceableTextures/CommandButtons/BTNWalkers of Darkness.blp" // PeeKay
+  static constant bTNIronFistCannonPunch = "ReplaceableTextures/CommandButtons/BTNIronFistCannonPunch.blp" // PeeKay
+  static constant bTNBarbedTrapv3 = "ReplaceableTextures/CommandButtons/BTNBarbedTrapv3.blp" // 4eNNightmare
+  static constant bTNNatureArmor = "ReplaceableTextures/CommandButtons/BTNNature Armor.blp" // PeeKay
+  static constant bTNPixieDust = "ReplaceableTextures/CommandButtons/BTNPixieDust.blp" // JollyD
+  static constant bTNLancelotShield = "ReplaceableTextures/CommandButtons/BTNLancelot_Shield.blp" // JollyD
+  // Passive Buttons
+  static constant pASBTNBackstab = "ReplaceableTextures/PassiveButtons/PASBackStab.blp"
+  static constant pASBTNWhirlwind = "ReplaceableTextures/PassiveButtons/PASwhirlwind.blp" // Blizzard
+  static constant pASBTNBonechimes = "ReplaceableTextures/PassiveButtons/PASbonechimes.blp" // Blizzard
+  // Autocast Buttons
+  static constant aTCBeamShower = "ReplaceableTextures/CommandButtons/ATCBeamShower.blp" // The Panda

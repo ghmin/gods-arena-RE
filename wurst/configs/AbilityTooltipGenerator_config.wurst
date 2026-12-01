@@ -1,0 +1,4 @@
+package AbilityTooltipGenerator_config
+
+@config public function buildDescription(string description) returns string
+    return "|cffffffff" + description + "|r"

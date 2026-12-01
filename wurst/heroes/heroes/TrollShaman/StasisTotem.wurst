@@ -1,0 +1,67 @@
+package StasisTotem
+import AbilityTooltipGenerator
+import GameConstants
+import ClosureEvents
+import ClosureTimers
+import ClosureForGroups
+import Units
+import StunAbilityPreset
+import InstantDummyCaster
+import OrderIds
+import Abilities
+import DamageSystem
+import AbilityDefinitionExtension
+
+public constant STASIS_TOTEM_ID = compiletime(ABIL_ID_GEN.next())
+public constant STASIS_TOTEM_STUN_ID = compiletime(ABIL_ID_GEN.next())
+
+constant RealLevelClosure TOTEM_DAMAGE = lvl -> 25. * lvl
+constant RealLevelClosure TOTEM_DURATION = lvl -> 4. + (lvl / 2).floor()
+constant RealLevelClosure STUN_INTERVAL = lvl -> 1
+constant RealLevelClosure STUN_DURATION = lvl -> 0.3 + 0.05 * lvl
+constant RealLevelClosure AOE = lvl -> 300
+
+
+init
+  EventListener.onPointCast(STASIS_TOTEM_ID) (unit caster, vec2 target) ->
+    let lvl = caster.getAbilityLevel(STASIS_TOTEM_ID)
+    let totemDamage = TOTEM_DAMAGE.run(lvl)
+    let totemDuration = TOTEM_DURATION.run(lvl)
+    let stunInverval = STUN_INTERVAL.run(lvl)
+    let areaOfEffect = AOE.run(lvl)
+
+    let totem = addEffect(Units.stasisTotem, target)..setYaw(angle(45))
+
+    doPeriodicallyTimed(stunInverval, totemDuration) (CallbackCounted cb) ->
+      flashEffect(Abilities.thunderclapCaster, target)
+      forUnitsInRange(target, areaOfEffect) (unit u) ->
+        if u.getOwner() == ENEMY_PLAYER and u.isAlive()
+          InstantDummyCaster.castTarget(caster.getOwner(), STASIS_TOTEM_STUN_ID, 1, OrderIds.thunderbolt, u)
+          caster.dealMagicalDamage(u, totemDamage)
+      if cb.isLast()
+        totem.destr()
+        
+@compiletime function genAbility()
+  let tooltip = new AbilityTooltipGenerator("Places a totem, which stuns enemies around it and damages them.")
+  new ChannelAbilityPreset(STASIS_TOTEM_ID, NORMAL_SPELL_LEVELS, true, tooltip)
+  ..makeWAbility()
+  ..presetIcon(Icons.bTNStasisTrap)
+  ..presetOption(Option.TARGETIMAGE, true)
+
+  ..tooltipStartListen()
+  ..addTooltipProperty("Damage Type", DamageTypeTooltips.magical)
+  ..presetTargetTypes(Targettype.POINT)
+  ..setName("Stasis Totem")
+  ..addTooltipProperty("Totem Damage", TOTEM_DAMAGE)
+  ..addTooltipProperty("Totem Duration", TOTEM_DURATION)
+  ..addTooltipProperty("Stun Inverval", STUN_INTERVAL)
+  ..addTooltipProperty("Stun Duration", lvl -> STUN_DURATION.run(lvl).toString(2))
+  ..presetAreaofEffect(AOE)
+  ..presetCastRange(lvl -> 600)
+  ..presetManaCost(lvl -> 75 + 15 * lvl)
+  ..presetCooldown(lvl -> 22. - lvl)
+  ..tooltipStopListen()
+
+  new StunAbilityPreset(STASIS_TOTEM_STUN_ID, NORMAL_SPELL_LEVELS)
+  ..presetDurationHero(lvl -> getHeroStunDuration(STUN_DURATION.run(lvl)))
+  ..presetDurationNormal(STUN_DURATION)

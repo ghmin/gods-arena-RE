@@ -1,0 +1,20 @@
+package SimpleArmor
+import Icons
+import RecipeItem
+import VitalityStone
+import RingOfProtection
+import RingOfRegeneration
+
+public constant SIMPLE_ARMOR_ITEM = compiletime(new RecipeItem()
+..setName("Simple Armor")
+..setInterfaceIcon(Icons.bTNLeatherUpgradeTwo)
+..addBonus(Bonus.LIFE, 100)
+..addBonus(Bonus.ARMOR, 3)
+..addBonus(Bonus.LIFEREGEN, 2)
+..generateTooltip("")
+)..register()
+
+public constant SIMPLE_ARMOR_RECIPE= new ItemRecipe()
+..gold(90)
+..setRequiredItems(VITALITY_STONE_ITEM, RING_OF_REGENERATION_ITEM, RING_OF_PROTECTION_ITEM)
+..setResultItem(SIMPLE_ARMOR_ITEM)

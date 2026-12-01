@@ -1,0 +1,46 @@
+package HornOfTheGod
+import Icons
+import RecipeItem
+import AbilityObjEditing
+import BuffObjEditing
+import ObjectIdGenerator
+import ObjectIds
+import BuffIds
+import TooltipFactory
+
+constant ARMOR_AURA_ID = compiletime(ABIL_ID_GEN.next())
+constant ARMOR_AURA_BUFF_ID = compiletime(BUFF_ID_GEN.next())
+constant ARMOR = 8
+constant ARMOR_AOE = 900
+
+constant ABIL_TOOLTIP = itemAbilityTooltip(AbilityType.PASSIVE,
+  "Protection Aura", 
+  "Provides " + ARMOR.color(COLOR_GOLD_STR) + " armor in " + ARMOR_AOE.color(COLOR_GOLD_STR) + " AoE.")
+
+public constant HORN_OF_THE_GOD_ITEM = compiletime(new RecipeItem()
+..setName("Horn of the God")
+..setInterfaceIcon(Icons.bTNHornOfFog)
+..setScalingValue(2.)
+..setTintingColor1Red(218)
+..setTintingColor2Green(165)
+..setTintingColor3Blue(32)
+..setDroppedWhenCarrierDies(true)
+..setGoldCost(500)
+..addBonus(Bonus.STRENGTH, 15)
+..addBonus(Bonus.AGILITY, 15)
+..addBonus(Bonus.INTELLIGENCE, 15)
+..setAbilities(commaList(ARMOR_AURA_ID))
+..generateTooltip(ABIL_TOOLTIP)
+)..register()
+
+@compiletime function genItemAbils()
+  new AbilityDefinitionItemAuraDevotion(ARMOR_AURA_ID)
+  ..presetIcon(Icons.bTNHornOfFog)
+  ..setArmorBonus(1, 8)
+  ..setAreaofEffect(1, ARMOR_AOE.toReal())
+  ..setBuffs(1, ARMOR_AURA_BUFF_ID.toRawCode())
+
+  new BuffDefinition(ARMOR_AURA_BUFF_ID, BuffIds.devotionAura)
+  ..setIcon(Icons.bTNHornOfFog)
+  ..setTooltipNormal(1, "Protection Aura")
+  ..setTooltipNormalExtended(1, "Armor is increased")
